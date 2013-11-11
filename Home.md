@@ -5,4 +5,4 @@ If you need assistance, please get in contact with us via the [mailing list](htt
 The formal function documentation can be found [here](http://tudo-r.github.io/BatchExperiments/).
 
 ## Examples
-* [Prostate cancer analysis](Prostate-Example)
+* [Prostate cancer analysis](./Prostate-Example)
