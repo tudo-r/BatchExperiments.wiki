@@ -1,4 +1,5 @@
-# Prostate dataset from ElemStatLearn package
+## Task
+* Prostate dataset from ElemStatLearn package
 * Column "lpsa" is continous response
 * Column "train" is originally used split into train/test
 * Test if the split into train and test set is "lucky": compare with models based on fit on a random split
@@ -8,6 +9,11 @@ Source as R-markdown: [Prostate-Example.Rmd](Prostate-Example.Rmd).
 
 ```{r,options,include=FALSE}
 options(BBmisc.ProgressBar.style = "off")
+# preload packages to reduce output in markdown
+library(BatchExperiments)
+library(ElemStatLearn)
+library(glmnet)
+library(plyr)
 ```
 
 ## Set up problems and algorithms

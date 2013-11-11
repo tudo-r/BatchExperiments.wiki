@@ -1,4 +1,5 @@
-# Prostate dataset from ElemStatLearn package
+## Task
+* Prostate dataset from ElemStatLearn package
 * Column "lpsa" is continous response
 * Column "train" is originally used split into train/test
 * Test if the split into train and test set is "lucky": compare with models based on fit on a random split
@@ -13,50 +14,9 @@ Source as R-markdown: [Prostate-Example.Rmd](Prostate-Example.Rmd).
 
 ```r
 library(BatchExperiments)
-```
-
-```
-## Loading required package: BatchJobs
-## Sourcing configuration file: '/home/lang/.R/library/BatchJobs/etc/BatchJobs_global_config.R'
-## Sourcing configuration file: '/home/lang/.BatchJobs.R'
-## BatchJobs configuration:
-##   cluster functions: Interactive
-##   mail.from: 
-##   mail.to: 
-##   mail.start: none
-##   mail.done: none
-##   mail.error: none
-##   default.resources: 
-##   debug: FALSE
-##   raise.warnings: FALSE
-##   staged.queries: FALSE
-##   max.concurrent.jobs: Inf
-```
-
-```r
 library(ElemStatLearn)
 library(glmnet)
-```
-
-```
-## Loading required package: Matrix
-## Loaded glmnet 1.9-5
-```
-
-```r
 library(plyr)
-```
-
-```
-## 
-## Attaching package: 'plyr'
-## 
-## The following object is masked from 'package:ElemStatLearn':
-## 
-##     ozone
-```
-
-```r
 
 
 # Load data and get a quick overview
@@ -94,8 +54,8 @@ reg <- makeExperimentRegistry("prostate_example", file.dir = file.dir, packages 
 ```
 
 ```
-## Creating dir: /tmp/RtmpHaesqO/prostate_2055f0562ae
-## Saving registry: /tmp/RtmpHaesqO/prostate_2055f0562ae/registry.RData
+## Creating dir: /tmp/RtmpbOS7J6/prostate_23583d1eadeb
+## Saving registry: /tmp/RtmpbOS7J6/prostate_23583d1eadeb/registry.RData
 ```
 
 ```r
@@ -143,7 +103,7 @@ addProblem(reg, "prostate", static = prostate, dynamic = ss, seed = 1)
 ```
 
 ```
-## Writing problem files: /tmp/RtmpHaesqO/prostate_2055f0562ae/problems/prostate_static.RData, /tmp/RtmpHaesqO/prostate_2055f0562ae/problems/prostate_dynamic.RData
+## Writing problem files: /tmp/RtmpbOS7J6/prostate_23583d1eadeb/problems/prostate_static.RData, /tmp/RtmpbOS7J6/prostate_23583d1eadeb/problems/prostate_dynamic.RData
 ```
 
 ```r
@@ -151,7 +111,7 @@ addAlgorithm(reg, "linear", fun = linear)
 ```
 
 ```
-## Writing algorithm file: /tmp/RtmpHaesqO/prostate_2055f0562ae/algorithms/linear.RData
+## Writing algorithm file: /tmp/RtmpbOS7J6/prostate_23583d1eadeb/algorithms/linear.RData
 ```
 
 ```r
@@ -159,7 +119,7 @@ addAlgorithm(reg, "lasso", fun = regularized)
 ```
 
 ```
-## Writing algorithm file: /tmp/RtmpHaesqO/prostate_2055f0562ae/algorithms/lasso.RData
+## Writing algorithm file: /tmp/RtmpbOS7J6/prostate_23583d1eadeb/algorithms/lasso.RData
 ```
 
 ```r
@@ -167,7 +127,7 @@ addAlgorithm(reg, "ridge", fun = regularized)
 ```
 
 ```
-## Writing algorithm file: /tmp/RtmpHaesqO/prostate_2055f0562ae/algorithms/ridge.RData
+## Writing algorithm file: /tmp/RtmpbOS7J6/prostate_23583d1eadeb/algorithms/ridge.RData
 ```
 
 ```r
@@ -220,14 +180,14 @@ submitJobs(reg, chunked)
 ```
 
 ```
-## Saving conf: /tmp/RtmpHaesqO/prostate_2055f0562ae/conf.RData
+## Saving conf: /tmp/RtmpbOS7J6/prostate_23583d1eadeb/conf.RData
 ## Submitting 10 chunks / 303 jobs.
 ## Cluster functions: Multicore.
 ## Auto-mailer settings: start=none, done=none, error=none.
 ## Writing 10 R scripts...
 ## Sending 10 submit messages...
 ## Might take some time, do not interrupt this!
-## 4 temporary submit errors logged to file '/tmp/RtmpHaesqO/prostate_2055f0562ae/submit.log'.
+## 2 temporary submit errors logged to file '/tmp/RtmpbOS7J6/prostate_23583d1eadeb/submit.log'.
 ## First message: Multicore busy: J
 ```
 
@@ -239,14 +199,14 @@ showStatus(reg)
 ```
 
 ```
-## Status for 303 jobs at 2013-11-11 12:48:24
+## Status for 303 jobs at 2013-11-11 12:55:02
 ## Submitted: 303 (100.00%)
-## Started:   272 ( 89.77%)
-## Running:    91 ( 30.03%)
-## Done:      181 ( 59.74%)
+## Started:   242 ( 79.87%)
+## Running:     0 (  0.00%)
+## Done:      242 ( 79.87%)
 ## Errors:      0 (  0.00%)
 ## Expired:     0 (  0.00%)
-## Time: min=0.00s avg=0.22s max=1.00s
+## Time: min=0.00s avg=0.12s max=1.00s
 ```
 
 
