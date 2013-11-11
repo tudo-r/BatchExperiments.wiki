@@ -1,8 +1,7 @@
 # Prostate dataset from ElemStatLearn package
-* column "lpsa" is continous response
-* column "train" is originally used split into train/test
-* test if the split into train and test set is "lucky"
-* compare with models using a random split
+* Column "lpsa" is continous response
+* Column "train" is originally used split into train/test
+* Test if the split into train and test set is "lucky": compare with models based on fit on a random split
 
 Source as R-markdown: [Prostate-Example.Rmd](Prostate-Example.Rmd).
 
@@ -27,7 +26,7 @@ pairs(prostate, col = c("red", "darkgreen")[prostate$train + 1])
 
 # Create registry
 file.dir <- tempfile("prostate_")
-reg <- makeExperimentRegistry("prostate_example", file.dir = file.dir, packages = "glmnet")
+reg <- makeExperimentRegistry("prostate_example", file.dir = file.dir, packages = "glmnet", seed = 1)
 
 # we explicitly use the multicore backend here,
 # regardless of what you have in your config

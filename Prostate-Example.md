@@ -1,8 +1,7 @@
 # Prostate dataset from ElemStatLearn package
-* column "lpsa" is continous response
-* column "train" is originally used split into train/test
-* test if the split into train and test set is "lucky"
-* compare with models using a random split
+* Column "lpsa" is continous response
+* Column "train" is originally used split into train/test
+* Test if the split into train and test set is "lucky": compare with models based on fit on a random split
 
 Source as R-markdown: [Prostate-Example.Rmd](Prostate-Example.Rmd).
 
@@ -14,9 +13,50 @@ Source as R-markdown: [Prostate-Example.Rmd](Prostate-Example.Rmd).
 
 ```r
 library(BatchExperiments)
+```
+
+```
+## Loading required package: BatchJobs
+## Sourcing configuration file: '/home/lang/.R/library/BatchJobs/etc/BatchJobs_global_config.R'
+## Sourcing configuration file: '/home/lang/.BatchJobs.R'
+## BatchJobs configuration:
+##   cluster functions: Interactive
+##   mail.from: 
+##   mail.to: 
+##   mail.start: none
+##   mail.done: none
+##   mail.error: none
+##   default.resources: 
+##   debug: FALSE
+##   raise.warnings: FALSE
+##   staged.queries: FALSE
+##   max.concurrent.jobs: Inf
+```
+
+```r
 library(ElemStatLearn)
 library(glmnet)
+```
+
+```
+## Loading required package: Matrix
+## Loaded glmnet 1.9-5
+```
+
+```r
 library(plyr)
+```
+
+```
+## 
+## Attaching package: 'plyr'
+## 
+## The following object is masked from 'package:ElemStatLearn':
+## 
+##     ozone
+```
+
+```r
 
 
 # Load data and get a quick overview
@@ -49,12 +89,13 @@ pairs(prostate, col = c("red", "darkgreen")[prostate$train + 1])
 
 # Create registry
 file.dir <- tempfile("prostate_")
-reg <- makeExperimentRegistry("prostate_example", file.dir = file.dir, packages = "glmnet")
+reg <- makeExperimentRegistry("prostate_example", file.dir = file.dir, packages = "glmnet", 
+    seed = 1)
 ```
 
 ```
-## Creating dir: /tmp/Rtmp01jDaP/prostate_54da5532e1aa
-## Saving registry: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/registry.RData
+## Creating dir: /tmp/RtmpHaesqO/prostate_2055f0562ae
+## Saving registry: /tmp/RtmpHaesqO/prostate_2055f0562ae/registry.RData
 ```
 
 ```r
@@ -102,7 +143,7 @@ addProblem(reg, "prostate", static = prostate, dynamic = ss, seed = 1)
 ```
 
 ```
-## Writing problem files: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/problems/prostate_static.RData, /tmp/Rtmp01jDaP/prostate_54da5532e1aa/problems/prostate_dynamic.RData
+## Writing problem files: /tmp/RtmpHaesqO/prostate_2055f0562ae/problems/prostate_static.RData, /tmp/RtmpHaesqO/prostate_2055f0562ae/problems/prostate_dynamic.RData
 ```
 
 ```r
@@ -110,7 +151,7 @@ addAlgorithm(reg, "linear", fun = linear)
 ```
 
 ```
-## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/algorithms/linear.RData
+## Writing algorithm file: /tmp/RtmpHaesqO/prostate_2055f0562ae/algorithms/linear.RData
 ```
 
 ```r
@@ -118,7 +159,7 @@ addAlgorithm(reg, "lasso", fun = regularized)
 ```
 
 ```
-## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/algorithms/lasso.RData
+## Writing algorithm file: /tmp/RtmpHaesqO/prostate_2055f0562ae/algorithms/lasso.RData
 ```
 
 ```r
@@ -126,7 +167,7 @@ addAlgorithm(reg, "ridge", fun = regularized)
 ```
 
 ```
-## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/algorithms/ridge.RData
+## Writing algorithm file: /tmp/RtmpHaesqO/prostate_2055f0562ae/algorithms/ridge.RData
 ```
 
 ```r
@@ -179,14 +220,14 @@ submitJobs(reg, chunked)
 ```
 
 ```
-## Saving conf: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/conf.RData
+## Saving conf: /tmp/RtmpHaesqO/prostate_2055f0562ae/conf.RData
 ## Submitting 10 chunks / 303 jobs.
 ## Cluster functions: Multicore.
 ## Auto-mailer settings: start=none, done=none, error=none.
 ## Writing 10 R scripts...
 ## Sending 10 submit messages...
 ## Might take some time, do not interrupt this!
-## 4 temporary submit errors logged to file '/tmp/Rtmp01jDaP/prostate_54da5532e1aa/submit.log'.
+## 4 temporary submit errors logged to file '/tmp/RtmpHaesqO/prostate_2055f0562ae/submit.log'.
 ## First message: Multicore busy: J
 ```
 
@@ -198,14 +239,14 @@ showStatus(reg)
 ```
 
 ```
-## Status for 303 jobs at 2013-11-11 12:44:21
+## Status for 303 jobs at 2013-11-11 12:48:24
 ## Submitted: 303 (100.00%)
-## Started:   243 ( 80.20%)
-## Running:     0 (  0.00%)
-## Done:      243 ( 80.20%)
+## Started:   272 ( 89.77%)
+## Running:    91 ( 30.03%)
+## Done:      181 ( 59.74%)
 ## Errors:      0 (  0.00%)
 ## Expired:     0 (  0.00%)
-## Time: min=0.00s avg=0.27s max=2.00s
+## Time: min=0.00s avg=0.22s max=1.00s
 ```
 
 
@@ -236,12 +277,12 @@ ddply(df, c("orig", "algo"), summarise, n = length(R2), mean = mean(R2))
 
 ```
 ##    orig   algo   n   mean
-## 1 FALSE  lasso 100 0.4834
+## 1 FALSE  lasso 100 0.4831
 ## 2 FALSE linear 100 0.5235
-## 3 FALSE  ridge 100 0.4640
-## 4  TRUE  lasso   1 0.5651
+## 3 FALSE  ridge 100 0.4634
+## 4  TRUE  lasso   1 0.5674
 ## 5  TRUE linear   1 0.5034
-## 6  TRUE  ridge   1 0.5265
+## 6  TRUE  ridge   1 0.4831
 ```
 
 ```r
