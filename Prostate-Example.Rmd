@@ -4,6 +4,8 @@
 * test if the split into train and test set is "lucky"
 * compare with models using a random split
 
+Source as R-markdown: [Prostate-Example.Rmd](Prostate-Example.Rmd).
+
 
 ```{r,options,include=FALSE}
 options(BBmisc.ProgressBar.style = "off")
@@ -46,7 +48,7 @@ linear <- function(dynamic) {
   model <- lm(lpsa ~ ., data = dynamic$train)
   y <- dynamic$test$lpsa
   y.hat <- predict(model, newdata = dynamic$test)
-  1 - sum((y - y.hat) ** 2) / sum((y - mean(y)) ** 2) # R^2
+  1 - sum((y - y.hat)^2) / sum((y - mean(y))^2) # R^2
 }
 
 
@@ -60,11 +62,11 @@ regularized <- function(dynamic, alpha) {
   x <- as.matrix(subset(dynamic$test, select = -lpsa))
   y <- dynamic$test$lpsa
   y.hat <- predict(model, newx = x)
-  1 - sum((y - y.hat) ** 2) / sum((y - mean(y)) ** 2) # R^2
+  1 - sum((y - y.hat)^2) / sum((y - mean(y))^2) # R^2
 }
 
 
-### Add problem and algorithms to the registry
+# Add problem and algorithms to the registry
 addProblem(reg, "prostate", static = prostate, dynamic = ss, seed = 1)
 addAlgorithm(reg, "linear", fun = linear)
 addAlgorithm(reg, "lasso", fun = regularized)
@@ -101,8 +103,10 @@ showStatus(reg)
 
 ## Analysis
 ```{r,analysis}
-# Get some grouped mean values
+# Wait for the jobs first
 waitForJobs(reg)
+
+# Get grouped mean values
 df <- reduceResultsExperiments(reg, fun = function(job, res) list(R2 = res))
 ddply(df, c("orig", "algo"), summarise, n = length(R2), mean = mean(R2))
 

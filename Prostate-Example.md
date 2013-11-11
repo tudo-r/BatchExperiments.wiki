@@ -4,6 +4,8 @@
 * test if the split into train and test set is "lucky"
 * compare with models using a random split
 
+Source as R-markdown: [Prostate-Example.Rmd](Prostate-Example.Rmd).
+
 
 
 
@@ -51,8 +53,8 @@ reg <- makeExperimentRegistry("prostate_example", file.dir = file.dir, packages 
 ```
 
 ```
-## Creating dir: /tmp/Rtmp01jDaP/prostate_54da35a38907
-## Saving registry: /tmp/Rtmp01jDaP/prostate_54da35a38907/registry.RData
+## Creating dir: /tmp/Rtmp01jDaP/prostate_54da5532e1aa
+## Saving registry: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/registry.RData
 ```
 
 ```r
@@ -95,12 +97,12 @@ regularized <- function(dynamic, alpha) {
 }
 
 
-### Add problem and algorithms to the registry
+# Add problem and algorithms to the registry
 addProblem(reg, "prostate", static = prostate, dynamic = ss, seed = 1)
 ```
 
 ```
-## Writing problem files: /tmp/Rtmp01jDaP/prostate_54da35a38907/problems/prostate_static.RData, /tmp/Rtmp01jDaP/prostate_54da35a38907/problems/prostate_dynamic.RData
+## Writing problem files: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/problems/prostate_static.RData, /tmp/Rtmp01jDaP/prostate_54da5532e1aa/problems/prostate_dynamic.RData
 ```
 
 ```r
@@ -108,7 +110,7 @@ addAlgorithm(reg, "linear", fun = linear)
 ```
 
 ```
-## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da35a38907/algorithms/linear.RData
+## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/algorithms/linear.RData
 ```
 
 ```r
@@ -116,7 +118,7 @@ addAlgorithm(reg, "lasso", fun = regularized)
 ```
 
 ```
-## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da35a38907/algorithms/lasso.RData
+## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/algorithms/lasso.RData
 ```
 
 ```r
@@ -124,7 +126,7 @@ addAlgorithm(reg, "ridge", fun = regularized)
 ```
 
 ```
-## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da35a38907/algorithms/ridge.RData
+## Writing algorithm file: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/algorithms/ridge.RData
 ```
 
 ```r
@@ -177,14 +179,14 @@ submitJobs(reg, chunked)
 ```
 
 ```
-## Saving conf: /tmp/Rtmp01jDaP/prostate_54da35a38907/conf.RData
+## Saving conf: /tmp/Rtmp01jDaP/prostate_54da5532e1aa/conf.RData
 ## Submitting 10 chunks / 303 jobs.
 ## Cluster functions: Multicore.
 ## Auto-mailer settings: start=none, done=none, error=none.
 ## Writing 10 R scripts...
 ## Sending 10 submit messages...
 ## Might take some time, do not interrupt this!
-## 4 temporary submit errors logged to file '/tmp/Rtmp01jDaP/prostate_54da35a38907/submit.log'.
+## 4 temporary submit errors logged to file '/tmp/Rtmp01jDaP/prostate_54da5532e1aa/submit.log'.
 ## First message: Multicore busy: J
 ```
 
@@ -196,21 +198,21 @@ showStatus(reg)
 ```
 
 ```
-## Status for 303 jobs at 2013-11-11 12:31:55
+## Status for 303 jobs at 2013-11-11 12:44:21
 ## Submitted: 303 (100.00%)
-## Started:   242 ( 79.87%)
+## Started:   243 ( 80.20%)
 ## Running:     0 (  0.00%)
-## Done:      242 ( 79.87%)
+## Done:      243 ( 80.20%)
 ## Errors:      0 (  0.00%)
 ## Expired:     0 (  0.00%)
-## Time: min=0.00s avg=0.31s max=1.00s
+## Time: min=0.00s avg=0.27s max=2.00s
 ```
 
 
 ## Analysis
 
 ```r
-# Get some grouped mean values
+# Wait for the jobs first
 waitForJobs(reg)
 ```
 
@@ -219,6 +221,8 @@ waitForJobs(reg)
 ```
 
 ```r
+
+# Get grouped mean values
 df <- reduceResultsExperiments(reg, fun = function(job, res) list(R2 = res))
 ```
 
@@ -232,12 +236,12 @@ ddply(df, c("orig", "algo"), summarise, n = length(R2), mean = mean(R2))
 
 ```
 ##    orig   algo   n   mean
-## 1 FALSE  lasso 100 0.4778
+## 1 FALSE  lasso 100 0.4834
 ## 2 FALSE linear 100 0.5235
-## 3 FALSE  ridge 100 0.4615
-## 4  TRUE  lasso   1 0.5565
+## 3 FALSE  ridge 100 0.4640
+## 4  TRUE  lasso   1 0.5651
 ## 5  TRUE linear   1 0.5034
-## 6  TRUE  ridge   1 0.5041
+## 6  TRUE  ridge   1 0.5265
 ```
 
 ```r
