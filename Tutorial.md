@@ -65,8 +65,8 @@ Suppose that for our GLM algorithm we wished to investigate the properties of tw
     glmFamilies <- c(gaussian, poisson) 
 
 The actual factorial design is created using the `makeDesign` function. The first argument to `makeDesign` is the registry `id` of the algorithm or problem for which we are going to create a parameter design. The `exhaustive` argument is a named list of parameter values from which to construct the factorial design, where the names of the elements in the list will be used as parameter names for the associated values when the algorithm function is called.
-
-    faithGLMdesign <- makeDesign("glmAlgorithm", exhaustive=list(formula=faithfulModels, family=glmFamilies))
+    desList <- list(formula=faithfulModels, family=glmFamilies)
+    faithGLMdesign <- makeDesign("glmAlgorithm", exhaustive=desList)
 
 For example, the first element of the resulting design will produce calls to glm such as
    
