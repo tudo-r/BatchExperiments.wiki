@@ -79,7 +79,8 @@ A design for a problem is constructed in the same manner. In our case the only p
 
 We now have a complete description of the problem and algorithm combinations we wish to explore. We can now add these `jobs` to the registry.
 
-    addExperiments(reg, prob.designs=faithBootDesign, algo.designs=faithGLMdesign, repls = 500)
+    addExperiments(reg, prob.designs=faithBootDesign, 
+                        algo.designs=faithGLMdesign, repls = 500)
 
 After submitting this command, the registry will be ready to generate and analyze 500 problem replicates under all  combinations of design parameters. However, it will not begin execution of the jobs until instructed to.
 
