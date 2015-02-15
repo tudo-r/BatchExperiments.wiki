@@ -36,7 +36,7 @@ Once a problem is defined, it must be added to the registry using the `addProble
 
 Note that we can study a different observed dataset adding a new problem with a different `static` object.
 
-    addProblem(reg, "trees", static=trees, dynamic=bootstrapRows)
+    addProblem(reg, id="trees", static=trees, dynamic=bootstrapRows)
 
 
 ## Defining Algorithms
@@ -73,7 +73,19 @@ For example, the first element of the resulting design will produce calls to glm
    
     glm(formula=waiting~eruptions,family=gaussian,data=resampled)
 
+A design for a problem is constructed in the same manner. In our case the only parameter in the problem is `n`, the resampled dataset size. We will explore three different values for this parameter.
+
+    faithBootDesign <- makeDesign("faithful", exhaustive=list(n=c(50,100,200)))     
+
+We now have a complete description of the problem and algorithm combinations we wish to explore. We can now add these `jobs` to the registry.
+
+    addExperiments(reg, prob.designs=faithBootDesign, algo.designs=faithGLMdesign, repls = 500)
+
+After submitting this command, the registry will be ready to generate and analyze 500 problem replicates under all  combinations of design parameters. However, it will not begin execution of the jobs until instructed to.
+
+
 ## Submitting Jobs
+
     submitJobs(reg)
 
 ### ClusterFunctions
