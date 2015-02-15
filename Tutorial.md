@@ -1,6 +1,6 @@
-# BatchExperiment Tutorial
+# BatchExperiments Tutorial
 
-A short tutorial designed to introduce a new user to the basic features of BatchExperiments.
+A short tutorial designed to introduce a new user to the basic features and terminology of BatchExperiments.
 
 ## Experiment Registries
 
@@ -40,13 +40,37 @@ Note that we can study a different observed dataset adding a new problem with a 
 
 
 ## Defining Algorithms
+An algorithm is a function which transforms a problem instance into some type of result object. The algorithm signature is handled in a similar fashion to the dynamic problem function. Parameters named `job` and `static` work exactly as described in the problem function; the `dynamic` parameter will contain the result of the call to the `dynamic` function; and any other parameters will be supplied via an algorithm parameter design.
 
-    fitLM <- function(static,dynamic,...){
-      lm(..., data=static[dynamic,])
+This example algorithm function will work with the previously supplied problems to fit a generalized linear model to the static data object, with the rows resampled. It returns a complete model object.
+
+    fitGLM <- function(static,dynamic,...){
+      resampled <- static[dynamic,]
+      glm(..., data=resampled)
     }
-    addAlgorithm(reg,"linReg", fitLM)
+
+As with a problem, an algorithm must be added to the registry after being defined.
+
+    addAlgorithm(reg,"glmAlgorithm", fitGLM)
+
 
 ## Defining Experimental Designs
+
+Both the problems and the solutions described so far are incomplete, because the functions have parameters which have yet to be defined. For instance, the `bootstrapRows` problem has an explicit parameter `n` which controls the number of observations in the resampled data, while in `fitGLM` it is implied that the `glm()` parameters `formula`, describing the linear model, and the generalized `family` of the error distribution will be supplied through the `...` arguments.
+
+Suppose that for our GLM algorithm we wished to investigate the properties of two linear models crossed with two error families. Such a complete factorial design is the easiest design to construct, but more complicated designs can also be created. First we construct lists containing the desired values of each parameter in the glm algorithm.
+
+    faithfulModels <- c(waiting~eruptions,
+                        waiting~eruptions+I(eruptions^2))
+    glmFamilies <- c(gaussian, poisson) 
+
+The actual factorial design is created using the `makeDesign` function. The first argument to `makeDesign` is the registry `id` of the algorithm or problem for which we are going to create a parameter design. The `exhaustive` argument is a named list of parameter values from which to construct the factorial design, where the names of the elements in the list will be used as parameter names for the associated values when the algorithm function is called.
+
+    faithGLMdesign <- makeDesign("glmAlgorithm", exhaustive=list(formula=faithfulModels, family=glmFamilies))
+
+For example, the first element of the resulting design will produce calls to glm such as
+   
+    glm(formula=waiting~eruptions,family=gaussian,data=resampled)
 
 ## Submitting Jobs
     submitJobs(reg)
