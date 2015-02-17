@@ -1,6 +1,6 @@
 # BatchExperiments Tutorial
 
-A short tutorial designed to introduce a new user to the basic features and terminology of BatchExperiments.
+A short tutorial designed to introduce a new user to the basic features and terminology of BatchExperiments. This is based on my experience learning the system, and does not cover many details. It is intended to be a compact introduction to get a new user familiar with the workflow and terminology of BatchExperiments, so that they may be better equipped to tackle the Technical Report. As of right now the simulations in the code are purely a technical demonstration, and do not make a great deal of statistical sense. 
 
 ## Experiment Registries
 
@@ -24,7 +24,7 @@ As an example, we will implement a bootstrap study of simple linear regression m
 
 The `dynamic` function can accept an arbitrary set of parameters, which can be used to control the properties of the generated data. The values taken by of most of these parameters will be defined later in a *parameter design*. However, parameters named `static` and `job` are special, and are handled differently: the `static` parameter (if it exists) will always contain the `static` object; while the `job` parameter (if it exists) will contain a special type of `ExperimentJob` object which is unique to each replicate in the simulation. Either of these special parameters may be omitted if it is not required. In particular, the `job` object is rarely necessary.
 
-This function will act as the dynamic part of a bootstrap problem, where the static object is an observed data frame.
+This function will act as the dynamic part of a bootstrap problem, where the static object is an observed data frame. It resamples `n` row indices from the `static` object.
 
     bootstrapRows <- function(static, n, ...){
       sample.int(nrow(static), size=n, replace=TRUE, ...)
@@ -69,11 +69,11 @@ The actual factorial design is created using the `makeDesign` function. The firs
     desList <- list(formula=faithfulModels, family=glmFamilies)
     faithGLMdesign <- makeDesign("glmAlgorithm", exhaustive=desList)
 
-For example, the first element of the resulting design will produce calls to glm such as
+For example, the first combination of parameters in the resulting `fitGLM` algorithm design will produce calls to `glm` such as
    
     glm(formula=waiting~eruptions,family=gaussian,data=resampled)
 
-A design for a problem is constructed in the same manner. In our case the only parameter in the problem is `n`, the resampled dataset size. We will explore three different values for this parameter.
+A design for a problem is constructed in the same manner. In our case the only parameter in the problem is `n`, the resampled dataset size. This sets up a design to explore three different values for this parameter.
 
     faithBootDesign <- makeDesign("faithful", exhaustive=list(n=c(50,100,200)))     
 
@@ -84,13 +84,46 @@ We now have a complete description of the problem and algorithm combinations we 
 
 After submitting this command, the registry will be ready to generate and analyze 500 problem replicates under all  combinations of design parameters. However, it will not begin execution of the jobs until instructed to.
 
+## ClusterFunctions
+
+The main attraction of `BatchExperiments` is the capacity to apply your generic problems and algorithms in a variety of computing environments, in particular on clusters equipped with Batch Scheduling Systems, such as Torque. The computing environment configuration is specified by a *cluster function*, several common examples of which are included in the package.
+
+The out-of-the-box configuration uses `makeClusterFunctionsInteractive()`. These cluster functions will simply run all jobs locally in the host R process, and is mostly useful for testing purposes. A slightly more useful cluster function is `makeClusterFunctionsMulticore()`, which will spawn multiple R sessions on the host machine in order to take advantage of multiple CPU cores which may be present. The cluster function can be set using the `setConfig` command.
+
+    setConfig(cluster.functions=makeClusterFunctionsMulticore())
+
+NB: This is a quick method of setting the cluster function within the host session. Once you have your computing environment set up, a more permanent and safe solution is to write a BatcheExperiments configuration file, where settings such as these can be specified. See [this BatchJobs wiki page] for more details.
+
+### Torque
+However, you are probably using BatchExperiments to control a computing scheduler, such as Torque. When a job is submitted with this cluster function, BatchExperiments will create and submit a script to the scheduler using `qsub`. The script will be built from a template file which must be created first, a simple example of which is shown below. 
+
+    #!/bin/bash
+    ## The torque.tmpl file, a template for building PBS scripts
+    #PBS -n <%= job.name %>
+    #PBS -o <%= log.file %>
+    #PBS -l walltime=<%= resources$walltime %>,nodes=<%= resources$nodes %>,ncpus=<%= resources$ncpus %>
+    #PBS -q <%= resources$queue %>
+    R CMD BATCH --no-save --no-restore "<%= rscript %>" /dev/stdout
+ 
+The template variables (anything between `<%=` and `%>`) are be arbitrary R code that will be filled in by BatchExperiments with values appropriate to the job when the script is submitted to `qsub`. This example script employs a few special variables defined by BatchExperiments, namely the `job.name`, `log.file`, `resources`, and `rscript` objects. 
+
+The all of the formerly mentioned special template objects will be automatically generated by BatchExperiments for each job, with the exception of the `resources` list, for which appropriate values must be supplied. Default values for the resource list may be set using `setConfig`. 
+
+    setConfig(default.resources = list(queue="default", walltime="12:00:00",ncpus=1,nodes=1))
+
+NB: Note that since R usually does all computations under a single process, there is usually no need to request more than a since CPU for each Torque task.
+    
+Once the template file is in place, the cluster functions can be set to use torque by calling `makeClusterFunctionsTorque` with the path to the script template as the first parameter.
+
+    setConfig(cluster.functions=makeClusterFunctionsTorque("./torque.tmpl"))
 
 ## Submitting Jobs
 
+Now that we have queued up 
+
     submitJobs(reg)
 
-### ClusterFunctions
-
+x
 ## Manipulating Results
 
     getRegParams <- function(job,res){
