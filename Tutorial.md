@@ -1,6 +1,8 @@
 # BatchExperiments Tutorial
 
-A short tutorial designed to introduce a new user to the basic features and terminology of BatchExperiments. This is based on my experience learning the system, and does not cover many details. It is intended to be a compact introduction to get a new user familiar with the workflow and terminology of BatchExperiments, so that they may be better equipped to tackle the Technical Report. As of right now the simulations in the code are purely a technical demonstration, and do not make a great deal of statistical sense. I may fix this at some point.
+A short tutorial designed to introduce a new user to the basic features and terminology of BatchExperiments. This is based on my experience learning the system, and does not cover many details. It is intended to be a compact introduction to get a new user familiar with the workflow and terminology of BatchExperiments, so that they may be better equipped to tackle the Technical Report.
+
+At the time I began to learn BatchExperiments, I could not find such a compact introductory presentation, instead having to flip back and forth between the Technical Report and the online documentation. As of right now the simulations in the code are purely a technical demonstration, and do not make a great deal of statistical sense. I may fix this at some point.
 
 ## Experiment Registries
 
