@@ -152,8 +152,11 @@ Other highly useful find functions are `findErrors` and `findDone`.
 
 A default call to `submitJobs` will instruct BatchExperiments to start a new R session for each individual job. If an individual replicate of your experiment takes a short amount of time to complete, then the overhead associated with initializing R (or having Torque schedule and execute your request) will result in a significant loss of efficiency.
 
-The solution to this problem is to *chunk* your jobs. For the unfamiliar `chunk` is a basic R function which will partition a vector into a list of sub-vectors. This is useful
+The solution to this problem is to *chunk* your jobs. For the unfamiliar `chunk` is a basic R function which will partition a vector into a list of sub-vectors. The user can specify either the number of elements in each sub-vector or the total number of sub-vectors, as well as if the elements should be shuffled before partitioning.
+This is useful because if you supply `submitJobs` with a list of job index vectors (as opposed to a simple vector of indices), it will group the jobs in a single sub-vector together and serially execute them within a single R process. The Technical Report recommends chunking your jobs to that each chunk takes at least 5-10 minutes to complete.
 
+    submitJobs(reg, chunk(findNotSumbitted(reg), 
+                          chunk.size=50, shuffle=TRUE))
 
 ## Manipulating Results
 
