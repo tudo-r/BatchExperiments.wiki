@@ -62,6 +62,8 @@ Both the problems and the solutions described so far are incomplete, because the
 
 Suppose that for our GLM algorithm we wished to investigate the properties of two linear models crossed with two error families. Such a complete factorial design is the easiest design to construct, but more complicated designs can also be created. First we construct lists containing the desired values of each parameter in the glm algorithm.
 
+**This needs to be fixed. Seems that design parameters must be one of the atomic R types.**
+
     faithfulModels <- c(waiting~eruptions,
                         waiting~eruptions+I(eruptions^2))
     glmFamilies <- c(gaussian, poisson) 
